@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Exception;
+use Illuminate\Process\Exceptions\ProcessTimedOutException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -310,6 +311,10 @@ class SystemHealthService
             $freeSpace = disk_free_space($path);
             $totalSpace = disk_total_space($path);
 
+            if ($freeSpace === false || $totalSpace === false || $totalSpace <= 0) {
+                throw new \RuntimeException('Disk byte availability is unavailable.');
+            }
+
             $freeGB = round($freeSpace / 1024 / 1024 / 1024, 2);
             $totalGB = round($totalSpace / 1024 / 1024 / 1024, 2);
             $usedPercent = round((($totalSpace - $freeSpace) / $totalSpace) * 100, 2);
@@ -323,13 +328,17 @@ class SystemHealthService
                 $score = 80; // Warning
             }
 
+            $inodes = $this->checkInodeAvailability($path);
+            $inodeProblem = in_array($inodes['status'], ['warning', 'critical', 'unknown'], true);
+
             return [
-                'status' => 'ok',
-                'healthy' => $freeGB >= 10,
+                'status' => $inodeProblem ? $inodes['status'] : 'ok',
+                'healthy' => $freeGB >= 10 && ! $inodeProblem,
                 'free_gb' => $freeGB,
                 'total_gb' => $totalGB,
                 'used_percent' => $usedPercent,
-                'score' => $score,
+                'inodes' => $inodes,
+                'score' => min($score, $inodes['score'] ?? 100),
             ];
         } catch (Exception $e) {
             return [
@@ -339,6 +348,89 @@ class SystemHealthService
                 'score' => 0,
             ];
         }
+    }
+
+    /**
+     * Observe inode availability on the same filesystem as the byte check.
+     * Unsupported is not a positive inode-health observation.
+     */
+    protected function checkInodeAvailability(string $path): array
+    {
+        $unavailable = fn (string $status, string $reason): array => [
+            'status' => $status, 'healthy' => null, 'reason' => $reason,
+            'total' => null, 'used' => null, 'available' => null,
+            'available_percent' => null, 'score' => $status === 'unknown' ? 80 : null,
+        ];
+        if ($this->diskPlatform() !== 'Linux') {
+            return $unavailable('unsupported', 'platform');
+        }
+
+        $policy = config('health_thresholds.system.inodes');
+        if (! is_array($policy)
+            || ! is_int($policy['timeout_seconds'] ?? null) || $policy['timeout_seconds'] < 1
+            || ! is_numeric($policy['warning_available_percent'] ?? null)
+            || ! is_numeric($policy['critical_available_percent'] ?? null)
+            || ! is_finite((float) $policy['warning_available_percent'])
+            || ! is_finite((float) $policy['critical_available_percent'])
+            || $policy['critical_available_percent'] <= 0
+            || $policy['critical_available_percent'] >= $policy['warning_available_percent']
+            || $policy['warning_available_percent'] > 100) {
+            return $unavailable('unknown', 'invalid_policy');
+        }
+
+        try {
+            $result = Process::timeout($policy['timeout_seconds'])->env(['LC_ALL' => 'C'])
+                ->run(['df', '--output=itotal,iused,iavail', '--', $path]);
+            if (! $result->successful()) {
+                return $unavailable('unknown', 'probe_failed');
+            }
+            $lines = preg_split('/\R/', trim($result->output()));
+            if (count($lines) !== 2
+                || preg_split('/\s+/', trim($lines[0])) !== ['Inodes', 'IUsed', 'IFree']) {
+                return $unavailable('unknown', 'invalid_output');
+            }
+            $cells = preg_split('/\s+/', trim($lines[1]));
+            if ($cells === ['-', '-', '-'] || $cells === ['0', '0', '0']) {
+                return $unavailable('unsupported', 'filesystem');
+            }
+            if (count($cells) !== 3) {
+                return $unavailable('unknown', 'invalid_output');
+            }
+            $counts = [];
+            foreach ($cells as $cell) {
+                if (! preg_match('/^(0|[1-9][0-9]*)$/D', $cell)
+                    || ($value = filter_var($cell, FILTER_VALIDATE_INT)) === false) {
+                    return $unavailable('unknown', 'invalid_output');
+                }
+                $counts[] = $value;
+            }
+            [$total, $used, $available] = $counts;
+            if ($total <= 0 || $available > $total || $used !== $total - $available) {
+                return $unavailable('unknown', 'invalid_output');
+            }
+            // Decide on the unrounded ratio: display rounding must not hide pressure.
+            $percent = $available / $total * 100;
+            $status = $percent <= $policy['critical_available_percent'] ? 'critical'
+                : ($percent <= $policy['warning_available_percent'] ? 'warning' : 'ok');
+
+            return [
+                'status' => $status, 'healthy' => $status === 'ok',
+                'total' => $total, 'used' => $used, 'available' => $available,
+                'available_percent' => round($percent, 2),
+                'score' => match ($status) {
+                    'critical' => 20, 'warning' => 80, default => 100
+                },
+            ];
+        } catch (ProcessTimedOutException $e) {
+            return $unavailable('unknown', 'probe_timeout');
+        } catch (Exception $e) {
+            return $unavailable('unknown', 'probe_failed');
+        }
+    }
+
+    protected function diskPlatform(): string
+    {
+        return PHP_OS_FAMILY;
     }
 
     /**

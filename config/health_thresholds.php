@@ -54,6 +54,12 @@ return [
         'failed_jobs_warning_count' => 5,
         'stuck_workflow_hours' => 6,
         'disk_space_critical_percent' => 90,
+        // SystemHealthService: available inodes, on the existing storage filesystem.
+        'inodes' => [
+            'timeout_seconds' => 2,
+            'warning_available_percent' => 10,
+            'critical_available_percent' => 5,
+        ],
         'log_file_size_warning_mb' => 50,
         'min_horizon_workers' => 2,
         'backup_max_age_hours' => 25,

@@ -218,3 +218,15 @@ Before public release:
 3. Run `scripts/public-smoke.sh --force "$HOME/tmp/personal-life-os-core-smoke"`.
 4. Confirm no copied GPL/AGPL source, private data, private paths, private
    credentials, or model weights are present in the exported tree.
+
+## Optional PDF citation runtime
+
+The PLOS PDF adapter invokes an operator-provisioned
+[OpenDataLoader PDF 2.5.11](https://github.com/opendataloader-project/opendataloader-pdf/releases/tag/v2.5.11)
+Java runtime. Upstream source is licensed under
+[Apache-2.0](https://github.com/opendataloader-project/opendataloader-pdf/blob/v2.5.11/LICENSE).
+This repository does not distribute its JAR, bundled components or models. Retain
+upstream LICENSE, NOTICE and separately licensed component notices with any
+runtime installation. Existing `pdfinfo` is used as an optional external geometry
+probe, without redistributing that utility. PLOS adapter and generated synthetic
+fixtures are original project code. No cloud/OCR or implicit download is enabled.

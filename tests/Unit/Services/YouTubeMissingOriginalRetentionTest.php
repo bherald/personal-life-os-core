@@ -401,6 +401,152 @@ class YouTubeMissingOriginalRetentionTest extends TestCase
         Http::assertSentCount(2);
     }
 
+    public function test_worker_death_after_verified_effect_before_terminal_commit_requires_explicit_reconciliation(): void
+    {
+        if (! function_exists('pcntl_fork') || ! function_exists('posix_kill')) {
+            $this->markTestSkipped('The isolated process interruption check requires Linux process support.');
+        }
+        mkdir($this->storage, 0700, true);
+        $database = $this->storage.'/custody.sqlite';
+        DB::statement('VACUUM INTO ?', [$database]);
+        DB::purge('source_retention_test');
+        config(['database.connections.source_retention_test.database' => $database]);
+        DB::statement('PRAGMA synchronous = FULL');
+        DB::statement('CREATE TRIGGER interrupt_terminal BEFORE UPDATE OF released_at ON task_custody_records
+            WHEN OLD.released_at IS NULL AND NEW.released_at IS NOT NULL
+            BEGIN SELECT interrupt_verified_terminal(); END');
+        $before = $this->snapshot();
+        $remote = $this->storage.'/synthetic-remote.md';
+        $effects = $this->storage.'/put-count';
+        $verified = $this->storage.'/verified-readback';
+        $barrier = $this->storage.'/terminal-barrier';
+        file_put_contents($remote, $before['body']);
+        $writer = new class($verified) extends JoplinWriteService
+        {
+            public function __construct(private string $verified)
+            {
+                $this->baseUrl = 'https://fixture.invalid';
+                $this->username = 'fixture';
+                $this->password = 'synthetic';
+            }
+
+            public function assertReviewTargetCompatible(): void {}
+
+            protected function http(): PendingRequest
+            {
+                return Http::withOptions([]);
+            }
+
+            public function reviewPut(string $relative, string $body, ?array $previous): array
+            {
+                $result = parent::reviewPut($relative, $body, $previous);
+                file_put_contents($this->verified, $result['hash']);
+
+                return $result;
+            }
+        };
+        $this->app->instance(JoplinWriteService::class, $writer);
+        $this->locks->shouldReceive('acquireSyncLock')->andReturn(['id' => 'synthetic-lock']);
+        $this->locks->shouldReceive('releaseLock')->andReturnNull();
+        Http::preventStrayRequests();
+        Http::fake(function ($request) use ($remote, $effects, $before) {
+            $this->assertSame('https://fixture.invalid/remote.php/dav/files/fixture/Joplin-data/'.$this->noteId.'.md', $request->url());
+            if ($request->method() === 'PUT') {
+                $intent = DB::table('task_custody_records')->whereNull('released_at')->sole();
+                $this->assertSame(hash('sha256', $request->body()), json_decode($intent->result_envelope, true)['desired_wire_hash']);
+                $this->assertSame($before['etag'], $request->header('If-Match')[0]);
+                file_put_contents($remote, $request->body());
+                file_put_contents($effects, 'PUT\n', FILE_APPEND);
+
+                return Http::response('', 204);
+            }
+            $this->assertSame('GET', $request->method());
+
+            return Http::response(file_get_contents($remote), 200, ['ETag' => $before['etag']]);
+        });
+        DB::disconnect('source_retention_test');
+        $child = pcntl_fork();
+        $this->assertNotSame(-1, $child);
+        if ($child === 0) {
+            try {
+                DB::reconnect('source_retention_test');
+                DB::connection()->getPdo()->sqliteCreateFunction('interrupt_verified_terminal', function () use ($barrier, $verified): void {
+                    file_put_contents($barrier, file_get_contents($verified));
+                    posix_kill(getmypid(), SIGKILL);
+                    exit(96);
+                });
+                $unexpected = app(YouTubeJoplinDeliveryService::class)->retainMissingOriginal('abcdefghijk', $this->noteId, 7, true,
+                    $before['hash'], hash('sha256', 'Exact full original source.'));
+                file_put_contents($this->storage.'/child-error', json_encode($unexpected));
+                exit(97);
+            } catch (\Throwable $error) {
+                file_put_contents($this->storage.'/child-error', get_class($error).': '.$error->getMessage());
+                exit(98);
+            }
+        }
+        try {
+            $deadline = microtime(true) + 10;
+            do {
+                $waited = pcntl_waitpid($child, $status, WNOHANG);
+                if ($waited === $child) {
+                    $child = null;
+                    break;
+                }
+                usleep(20000);
+            } while (microtime(true) < $deadline);
+            $this->assertNull($child, 'Owned synthetic worker did not reach the terminal receipt barrier.');
+            $this->assertTrue(pcntl_wifsignaled($status), 'Child did not reach SIGKILL: '.(@file_get_contents($this->storage.'/child-error') ?: (string) $status));
+            $this->assertSame(SIGKILL, pcntl_wtermsig($status));
+            $this->assertFileDoesNotExist($this->storage.'/child-error');
+            $wire = file_get_contents($remote);
+            $this->assertSame(hash('sha256', $wire), file_get_contents($verified));
+            $this->assertSame(file_get_contents($verified), file_get_contents($barrier));
+            $this->assertSame('PUT\n', file_get_contents($effects));
+            // Fresh connection and service: no in-memory writer receipt survives the child.
+            DB::purge('source_retention_test');
+            $row = DB::table('task_custody_records')->sole();
+            $this->assertNull($row->released_at);
+            $this->assertNull($row->outcome);
+            $this->assertSame('source_write_outcome_unknown', $row->progress_note);
+            $this->assertSame('dispatch_intent', json_decode($row->result_envelope, true)['phase']);
+            $service = new YouTubeJoplinDeliveryService(app(JoplinFilesService::class));
+            $this->assertSame('hold', $service->retainMissingOriginal('abcdefghijk', $this->noteId, 7, true,
+                $before['hash'], hash('sha256', 'Exact full original source.'))['status']);
+            $this->assertSame([], $service->pendingItems('list', [['video_id' => 'abcdefghijk', 'added_to_playlist_at' => '2026-10-12']]));
+            $this->assertEquals($row, DB::table('task_custody_records')->sole());
+            // Disable only the fixture's fault injector, never production recovery guards.
+            DB::statement('DROP TRIGGER interrupt_terminal');
+            file_put_contents($remote, $wire.' Foreign edit');
+            $this->assertSame('hold', $service->reconcileSourceWrite($row->id, 'abcdefghijk', $this->noteId, 7)['status']);
+            file_put_contents($remote, $wire);
+            $preview = $service->reconcileSourceWrite($row->id, 'abcdefghijk', $this->noteId, 7);
+            $this->assertSame('preview_verified', $preview['status']);
+            $this->assertEquals($row, DB::table('task_custody_records')->sole());
+            try {
+                $service->reconcileSourceWrite($row->id, 'abcdefghijk', $this->noteId, 7, true, str_repeat('0', 64));
+                $this->fail('Unbound reconciliation was accepted.');
+            } catch (\RuntimeException $error) {
+                $this->assertSame('Source write custody changed since preview', $error->getMessage());
+            }
+            $this->assertEquals($row, DB::table('task_custody_records')->sole());
+            $this->assertSame('reconciled', $service->reconcileSourceWrite($row->id, 'abcdefghijk', $this->noteId, 7, true, $preview['custody_hash'])['status']);
+            $after = DB::table('task_custody_records')->sole();
+            $this->assertSame($row->owner_token, $after->owner_token);
+            $this->assertSame('success', $after->outcome);
+            $this->assertNotNull($after->released_at);
+            $this->assertSame('reconciled', json_decode($after->result_envelope, true)['phase']);
+            $this->assertSame('PUT\n', file_get_contents($effects));
+            $this->assertSame($wire, file_get_contents($remote));
+            $this->assertSame('Exact full original source.', DB::table('youtube_transcripts')->where('id', 7)->value('content'));
+        } finally {
+            if (is_int($child) && $child > 0) {
+                posix_kill($child, SIGKILL);
+                pcntl_waitpid($child, $status);
+            }
+            DB::disconnect('source_retention_test');
+        }
+    }
+
     private function uncertainCustody(string $desiredWire): int
     {
         return DB::table('task_custody_records')->insertGetId([

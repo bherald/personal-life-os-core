@@ -1,0 +1,15 @@
+{
+  "schema": "plos.tldr.retrieval.v1",
+  "hister": {
+    "version": "0.20.0",
+    "binary": "bin/hister",
+    "sha256": "28c453cd3fe383dac936f91450c0bd6d3be4944079670aa607f38e01215844fe",
+    "source": "https://github.com/asciimoo/hister/releases/tag/v0.20.0"
+  },
+  "opendataloader": {
+    "version": "2.5.11",
+    "jar": "opendataloader/opendataloader-pdf-cli-2.5.11.jar",
+    "sha256": "354ee84dbc2cf8b22fef1aab81c23476b3bd3120b96369b9e14d4946823fc948",
+    "source": "https://github.com/opendataloader-project/opendataloader-pdf/releases/tag/v2.5.11"
+  }
+}

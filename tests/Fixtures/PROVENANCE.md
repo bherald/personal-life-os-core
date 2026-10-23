@@ -21,6 +21,15 @@ cloud paths, or machine-specific values.
 | `mcp-output-schema-server.cjs` | Hand-written synthetic MCP stdio server | MIT with PLOS fixtures | Returns one fictional structured count and a deliberate nonconforming sentinel for client-side output-schema rejection tests; no external source or private data. |
 | `mcp-paginated-tools-server.cjs` | Hand-written synthetic MCP stdio server | MIT with PLOS fixtures | Emits fictional paginated tool catalogs plus invalid, repeated, endless, and duplicate cursor cases for bounded discovery tests; no external source or private data. |
 
+## PDF citation fixtures
+
+`pdf_source_cases.py` generates original fictional text and pixel data into each
+test's temporary directory. It creates two-page native text, two-column layout,
+and raster-only scan PDFs; no family records, copied documents or embedded
+third-party images are used. The generator is MIT with PLOS. No generated binary
+PDF is distributed. The optional native test uses an operator-provisioned
+OpenDataLoader runtime, whose license remains separate.
+
 ## Rules For New Fixtures
 
 - Use `example.com`, `example.org`, `example.net`, `.test`, or `.invalid`

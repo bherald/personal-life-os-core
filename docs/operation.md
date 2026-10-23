@@ -189,3 +189,19 @@ choices. Keep explicit-only provider policy intact. Directly constructed
 unconfigured nodes retain default selection; explicit CLI workflow choices
 still win. Verify normal source-preserving note delivery. Keep exact prior
 source/settings for rollback. [Focused checks](public-release-readiness.md#ordinary-youtube-node-roles--october-15-2026).
+
+## Inode health and optional PDF source citations
+
+The disk-health report includes inode pressure for the existing storage filesystem;
+unknown/unsupported states must not be interpreted as available inode counts.
+Thresholds and the two-second probe timeout are in `health_thresholds.system.inodes`.
+No cleanup occurs. See the [inode runbook](operations/inode-health-20261023.md).
+
+The optional PDF route needs an operator-provisioned pinned runtime and a new
+private output directory. Preserve original documents and complete extractor output;
+consume only hash-matching successful citation receipts. Scans without native text
+remain a hold. [PDF operation and limits](operations/pdf-source-citations-20261023.md).
+
+Node MCP admission requires the direct script as its first argument. Review any
+configuration with prefix Node flags before deployment; scope/authentication and
+transport rules remain unchanged. [Compatibility](operations/mcp-node-entrypoint-admission-20261023.md).

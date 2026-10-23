@@ -78,8 +78,11 @@ class McpExternalRuntimeAdmissionService
             return $this->denied('command_unresolved');
         }
 
+        // Node's direct-file contract also applies without an npm lock pin.
+        // A later file argument cannot turn inline code into a file entrypoint.
+        $entrypointArgs = $executable === 'node' ? array_slice($args, 0, 1) : $args;
         if (in_array($executable, self::INTERPRETERS, true)
-            && ! $this->hasResolvedFileArgument($args, $serverConfig)) {
+            && ! $this->hasResolvedFileArgument($entrypointArgs, $serverConfig)) {
             return $this->denied('entrypoint_unresolved');
         }
 

@@ -222,3 +222,14 @@ pool policy admits an explicit-only provider only when its configured selection
 matches. Explicit CLI role/model choices keep precedence over node defaults.
 Absent configuration retains default behavior. Output budgets and complete-source
 custody remain enforced. [Behavior and checks](public-release-readiness.md#ordinary-youtube-node-roles--october-15-2026).
+
+## Bounded storage and source-evidence observations
+
+SystemHealthService extends its existing byte-space observation with a timeout-bound
+Linux inode probe through Laravel Process. It does not introduce a maintenance
+worker or enumerate mounts. The optional PDF adapter emits original-hash-bound
+page/region evidence beside complete native output; citation consumption and any
+subsequent domain write remain separate operator-controlled steps. Node MCP
+admission now applies the same direct-first-script requirement to both runtime
+pinning paths. The publication regression exercises the existing custody service
+without changing its UNKNOWN or explicit reconciliation transitions.

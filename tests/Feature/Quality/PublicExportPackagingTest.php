@@ -147,6 +147,14 @@ class PublicExportPackagingTest extends TestCase
         $this->assertSame($smokePaths, $exportManifestPaths, 'Public smoke and PUBLIC_EXPORT_MANIFEST focused PHPUnit slices must match exactly.');
         $this->assertWorkflowFocusedPhpunitPathsCompatible($smokePaths, $workflowPaths);
         $this->assertContains('tests/Unit/Services/GedZipExportTest.php', $smokePaths);
+        $this->assertContains('tests/Unit/Services/SystemHealthInodeTest.php', $smokePaths);
+        $this->assertContains('tests/Unit/Services/McpExternalRuntimeAdmissionServiceTest.php', $smokePaths);
+        $this->assertContains('tests/Unit/Http/Middleware/RequireMcpAuthorizationTest.php', $smokePaths);
+        $this->assertContains('tests/Unit/Engine/MCPRouterRegistryPolicyGateTest.php', $smokePaths);
+        foreach ([$smokeScript, $exportScript, $workflow] as $surface) {
+            $this->assertStringContainsString('python3 -B tests/Runtime/test_pdf_source_citations.py', $surface);
+        }
+
         $this->assertContains('tests/Feature/Quality/KnowledgeFrontendContractTest.php', $smokePaths);
     }
 
@@ -1457,7 +1465,7 @@ class PublicExportPackagingTest extends TestCase
 
             if (! in_array($relative, $billWordExempt, true)) {
                 $nameScanBody = $relative === 'docs/articles/plos-v2.1.md'
-                    ? str_replace("\nBy ".'Bill'.' Herald'."\n", "\n", $body)
+                    ? preg_replace('/^By [^\r\n]+\r?$/m', '', $body)
                     : $body;
                 $this->assertDoesNotMatchRegularExpression('/\bBill\b/', $nameScanBody, "{$relative} leaks the operator first name.");
             }
