@@ -40,5 +40,19 @@ requests. Repository rulesets or branch protection should require the
 `Repository Governance / Production Fix Commit Messages` check before protected
 branches accept direct updates.
 
+Before requesting publication approval or pushing a local candidate, run the
+existing governance guard over **every commit to be published**, using the
+observed public base and the final candidate commit:
+
+```bash
+scripts/guards/production-fix-commit-message-check.sh --range "$PUBLIC_BASE..$CANDIDATE"
+```
+
+Record both immutable revisions and the result in the release review. A staged
+documentation audit, shell lint, or a check of only the last commit is not this
+check. Run it again if any candidate commit changes. Do not weaken the guard or
+rewrite published history to conceal a failed historical check; document the
+failure and a separately verified corrective change.
+
 The public extraction should start from a clean repository snapshot, not from
 this private repository's full history.

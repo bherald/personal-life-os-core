@@ -137,6 +137,7 @@ jobs:
 
       - name: Run dependency audits
         run: |
+          composer audit --locked
           npm audit
           npm audit --prefix mcp-server
           npm audit --prefix mcp-servers/plos

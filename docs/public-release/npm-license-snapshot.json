@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-10-13T00:06:32Z",
+  "generated_at": "2026-10-23T18:50:25Z",
   "source": "installed node_modules package manifests plus package-lock fallbacks; platform-specific optional packages prefer lockfile metadata when licensed there",
   "trees": [
     {
@@ -501,7 +501,7 @@
         },
         {
           "name": "@modelcontextprotocol/sdk",
-          "version": "1.31.0",
+          "version": "1.32.2",
           "license": "MIT",
           "bucket": "permissive",
           "lockfile": "package-lock.json",
@@ -2470,7 +2470,7 @@
         },
         {
           "name": "dompurify",
-          "version": "3.4.16",
+          "version": "3.4.17",
           "license": "(MPL-2.0 OR Apache-2.0)",
           "bucket": "watch",
           "lockfile": "package-lock.json",
@@ -2899,7 +2899,7 @@
         },
         {
           "name": "follow-redirects",
-          "version": "1.16.0",
+          "version": "1.16.1",
           "license": "MIT",
           "bucket": "permissive",
           "lockfile": "package-lock.json",
@@ -3207,7 +3207,7 @@
         },
         {
           "name": "hono",
-          "version": "4.13.9",
+          "version": "4.13.13",
           "license": "MIT",
           "bucket": "permissive",
           "lockfile": "package-lock.json",
@@ -3339,7 +3339,7 @@
         },
         {
           "name": "ip-address",
-          "version": "10.7.2",
+          "version": "10.7.4",
           "license": "MIT",
           "bucket": "permissive",
           "lockfile": "package-lock.json",
@@ -3823,7 +3823,7 @@
         },
         {
           "name": "markdown-it",
-          "version": "14.3.1",
+          "version": "14.3.3",
           "license": "MIT",
           "bucket": "permissive",
           "lockfile": "package-lock.json",
@@ -5396,7 +5396,7 @@
         },
         {
           "name": "vite",
-          "version": "7.3.6",
+          "version": "7.3.7",
           "license": "MIT",
           "bucket": "permissive",
           "lockfile": "package-lock.json",
@@ -5737,7 +5737,7 @@
         },
         {
           "name": "@modelcontextprotocol/sdk",
-          "version": "1.31.0",
+          "version": "1.32.2",
           "license": "MIT",
           "bucket": "permissive",
           "lockfile": "mcp-server/package-lock.json",
@@ -6232,7 +6232,7 @@
         },
         {
           "name": "hono",
-          "version": "4.13.8",
+          "version": "4.13.13",
           "license": "MIT",
           "bucket": "permissive",
           "lockfile": "mcp-server/package-lock.json",
@@ -6276,7 +6276,7 @@
         },
         {
           "name": "ip-address",
-          "version": "10.7.2",
+          "version": "10.7.4",
           "license": "MIT",
           "bucket": "permissive",
           "lockfile": "mcp-server/package-lock.json",
@@ -6914,7 +6914,7 @@
         },
         {
           "name": "@modelcontextprotocol/sdk",
-          "version": "1.31.0",
+          "version": "1.32.2",
           "license": "MIT",
           "bucket": "permissive",
           "lockfile": "mcp-servers/plos/package-lock.json",
@@ -7420,7 +7420,7 @@
         },
         {
           "name": "hono",
-          "version": "4.13.9",
+          "version": "4.13.13",
           "license": "MIT",
           "bucket": "permissive",
           "lockfile": "mcp-servers/plos/package-lock.json",
@@ -7464,7 +7464,7 @@
         },
         {
           "name": "ip-address",
-          "version": "10.7.2",
+          "version": "10.7.4",
           "license": "MIT",
           "bucket": "permissive",
           "lockfile": "mcp-servers/plos/package-lock.json",

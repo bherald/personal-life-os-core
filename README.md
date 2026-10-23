@@ -186,9 +186,16 @@ instance choices through existing table routing and explicit-provider policy.
 Explicit CLI workflow selections retain precedence.
 [Behavior, checks and rollback](docs/public-release-readiness.md#ordinary-youtube-node-roles--october-15-2026).
 
-### Prepared reliability and source-citation follow-ups
+### Reliability and source-citation follow-ups
 
-A staged follow-up adds storage inode health, optional PDF page/region citation
+The October 23 follow-up adds storage inode health, optional PDF page/region citation
 sidecars, a verified-write interruption regression and direct Node MCP entrypoint
 checks. No cleanup, automatic genealogy/note writes or cloud OCR is introduced.
 See the [candidate scope, compatibility and validation](docs/public-release/tldr-followups-20261023.md).
+
+### Security dependency correction
+
+A corrective candidate updates affected npm and Composer packages within their
+existing major versions and adds Composer audit coverage. The original October 23
+hosted governance and dependency failures remain recorded; a later release needs
+its own complete checks. See [current evidence and rollback](docs/public-release-readiness.md).

@@ -1,5 +1,68 @@
 # Public release readiness
 
+## Current evidence — October 23 TLDR corrective preparation
+
+The four bounded TLDR follow-ups were published in `4575bde` and `dbeae125`.
+Their local candidate passed 123 focused PHP tests and 22 PDF cases, including
+three native cases. The corresponding private deployment passed 22 smoke checks;
+deployed inode/Node admission readback and three synthetic PDF cases passed.
+These results do not replace the hosted checks below.
+
+**Root cause:** The feature commit used equivalent prose instead of the exact
+required governance headings. The existing commit-range guard was not run before
+publication. Separately, newly reported advisories affect the inherited npm lock
+set; those locks were unchanged by the four-feature publication.
+
+**Behavior changed:** This corrective candidate updates only affected dependency
+families within their existing major versions and documents the mandatory
+pre-publication commit-range check. It preserves public history and all audit
+thresholds. Root and both MCP trees use SDK 1.32.2 and ip-address 10.7.4; the root
+also resolves DOMPurify 3.4.17, markdown-it 14.3.3, Vite 7.3.7 and
+follow-redirects 1.16.1. All three trees resolve Hono 4.13.13. Existing optional
+runtime dependencies and their notices remain. Five Composer packages also
+receive compatible security fixes: Laravel 12.69.0, Flysystem 3.35.3,
+phpseclib 3.0.57, Symfony HttpFoundation 7.4.21 and YAML 7.4.18. Composer
+constraints are unchanged; the existing readiness and smoke audit stages now
+also run `composer audit --locked`.
+
+**Verification:** The original Governance run `40005549701`
+failed on the literal headings. Public Readiness run `40005549540`
+passed Public Audit, Docker Compose and model-free Windows checks, then stopped
+at dependency audit (14 findings: 3 moderate, 10 high, 1 critical). Later hosted setup,
+frontend and focused-test stages were skipped. Those historical failures remain
+unchanged. Corrective local checks have zero npm advisories in all three trees and zero
+Composer advisories. The frontend build, both MCP suites, synthetic browser/CLI
+checks and basic Markdown/sanitizer checks pass. Complete test counts are retained
+in the corrective commit. This candidate has not yet been published or run in
+Actions; the original failures remain red.
+
+**Deployment/rollback:** The correction changes dependency manifests/locks and
+license evidence, not database schemas or application policy. Install reviewed
+locked dependencies and rebuild assets; do not apply an automatic force upgrade.
+A rollback restores the prior lockfiles and assets together, while acknowledging
+that doing so restores the reported dependency exposure. Preserve the failed CI
+records and existing custody/extraction evidence. Production deployment and a
+new public push remain separately controlled.
+
+### Primary security references
+
+The [SDK advisories](https://github.com/modelcontextprotocol/typescript-sdk/security/advisories)
+and [1.32.2 release notes](https://github.com/modelcontextprotocol/typescript-sdk/releases/tag/1.32.2),
+[DOMPurify 3.4.17](https://github.com/cure53/DOMPurify/releases/tag/3.4.17),
+[markdown-it advisory](https://github.com/advisories/GHSA-vfgh-jcmw-g37q),
+[Vite advisory](https://github.com/advisories/GHSA-rq7h-c2jc-7f22),
+[follow-redirects advisory](https://github.com/advisories/GHSA-q3jh-wrc6-jgq8),
+[Hono advisory](https://github.com/advisories/GHSA-5r4p-p66f-jhc7) and
+[ip-address advisory](https://github.com/advisories/GHSA-rxp7-6hxx-x8q5)
+identify the affected and patched versions.
+
+PHP references: [Laravel](https://github.com/advisories/GHSA-jh5r-qr3c-85q8),
+[Flysystem](https://github.com/advisories/GHSA-cxf4-7mrp-vvpr),
+[phpseclib](https://github.com/advisories/GHSA-q97c-8qh3-fpc6),
+[HttpFoundation](https://symfony.com/cve-2026-108082) and
+[YAML](https://symfony.com/cve-2026-109413). HttpFoundation 7.4.21 also fixes
+the whitespace-separator regression in the initial security patch.
+
 ## Framework source publication — 2026-10-15
 
 The reviewed 64-file framework update is published at `d9d8df57`.
@@ -37,7 +100,7 @@ Public Readiness run `38392686470` and Repository Governance run `38392686582`
 are the verification records in the repository's Actions tab. Previous public smoke and
 private deployment receipts are historical.
 
-## Current evidence
+## Historical October 13 evidence (not current qualification)
 
 | Check | State |
 | --- | --- |

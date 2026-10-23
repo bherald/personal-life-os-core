@@ -958,6 +958,8 @@ class PublicExportPackagingTest extends TestCase
         $this->assertStringContainsString('npm ci --prefix mcp-servers/plos', file_get_contents(base_path('scripts/public-smoke.sh')));
         $this->assertStringContainsString('scripts/snapshot-npm-licenses.sh --check', file_get_contents(base_path('.github/workflows/public-readiness.yml')));
         $this->assertStringContainsString('scripts/snapshot-python-licenses.sh --tier=core --check', file_get_contents(base_path('.github/workflows/public-readiness.yml')));
+        $this->assertStringContainsString('composer audit --locked', file_get_contents(base_path('.github/workflows/public-readiness.yml')));
+        $this->assertStringContainsString('composer audit --locked', file_get_contents(base_path('scripts/public-smoke.sh')));
         $this->assertStringContainsString('npm audit --prefix mcp-server', file_get_contents(base_path('.github/workflows/public-readiness.yml')));
         $this->assertStringContainsString('npm audit --prefix mcp-servers/plos', file_get_contents(base_path('.github/workflows/public-readiness.yml')));
         $this->assertStringContainsString('npm audit --prefix mcp-server', file_get_contents(base_path('scripts/public-smoke.sh')));

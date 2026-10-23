@@ -4,7 +4,7 @@
   "type": "module",
   "main": "dist/index.js",
   "overrides": {
-    "ip-address": "10.7.2",
+    "ip-address": "10.7.4",
     "proxy-addr": "2.0.8"
   },
   "scripts": {
@@ -17,7 +17,7 @@
     "dev": "tsc --watch"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "1.31.0",
+    "@modelcontextprotocol/sdk": "1.32.2",
     "dotenv": "^16.4.0",
     "mysql2": "^3.11.0",
     "pg": "^8.13.0",

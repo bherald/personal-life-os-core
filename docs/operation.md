@@ -205,3 +205,14 @@ remain a hold. [PDF operation and limits](operations/pdf-source-citations-202610
 Node MCP admission requires the direct script as its first argument. Review any
 configuration with prefix Node flags before deployment; scope/authentication and
 transport rules remain unchanged. [Compatibility](operations/mcp-node-entrypoint-admission-20261023.md).
+
+## Dependency security updates
+
+Install reviewed Composer and npm lockfiles and rebuild frontend/MCP outputs
+together. Run `composer audit --locked` and `npm audit` in the root and both MCP
+package trees; do not suppress findings or force broad upgrades. Before publishing
+commits, run the existing governance guard over the complete observed-base-to-
+candidate range described in CONTRIBUTING.md. Keep prior failed hosted results
+distinct from later checks. Restoring the prior lockfiles also restores their
+known advisory exposure; preserve receipts and assess that tradeoff explicitly.
+[Current versions and evidence](public-release-readiness.md).

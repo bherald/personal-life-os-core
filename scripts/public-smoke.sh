@@ -59,6 +59,7 @@ if [[ "${PLOS_PUBLIC_SMOKE_SKIP_INSTALL:-0}" != "1" ]]; then
     npm ci
     npm ci --prefix mcp-server
     npm ci --prefix mcp-servers/plos
+    composer audit --locked
     npm audit
     npm audit --prefix mcp-server
     npm audit --prefix mcp-servers/plos

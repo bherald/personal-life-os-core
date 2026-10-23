@@ -9,7 +9,7 @@
     "npm": ">=10.9"
   },
   "overrides": {
-    "ip-address": "10.7.2",
+    "ip-address": "10.7.4",
     "proxy-addr": "2.0.8"
   },
   "scripts": {
@@ -19,7 +19,7 @@
     "start": "node dist/index.js"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "1.31.0",
+    "@modelcontextprotocol/sdk": "1.32.2",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "mysql2": "^3.22.3",
